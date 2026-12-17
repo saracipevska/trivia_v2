@@ -7,14 +7,18 @@ import threading
 import time
 
 import qrcode
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+# Behind Render's (or any) reverse proxy, trust X-Forwarded-* headers so
+# request.host_url reflects the public https:// address.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 QUESTIONS_FILE = os.path.join(BASE_DIR, 'questions.json')
 if not os.path.exists(QUESTIONS_FILE):
     QUESTIONS_FILE = os.path.join(BASE_DIR, 'Questions', 'questions.json')
-PORT = 5000
+PORT = int(os.environ.get('PORT', 5000))
 IMAGES_DIR = os.path.join(BASE_DIR, 'Images')
 SOUNDS_DIR = os.path.join(BASE_DIR, 'Sounds')
 
@@ -36,6 +40,16 @@ def get_local_ip():
         return '127.0.0.1'
     finally:
         s.close()
+
+
+def get_buzzer_url():
+    """URL players should open. When the host is browsing via localhost
+    (running locally), point phones at the machine's LAN IP instead;
+    otherwise (e.g. hosted on Render) use the public address the host used."""
+    hostname = request.host.split(':')[0]
+    if hostname in ('localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'):
+        return f'http://{get_local_ip()}:{PORT}/buzzer'
+    return request.host_url.rstrip('/') + '/buzzer'
 
 
 @app.route('/')
@@ -72,14 +86,12 @@ def get_questions():
 
 @app.route('/api/join-info')
 def join_info():
-    url = f'http://{get_local_ip()}:{PORT}/buzzer'
-    return jsonify({'url': url})
+    return jsonify({'url': get_buzzer_url()})
 
 
 @app.route('/api/qr.png')
 def qr_png():
-    url = f'http://{get_local_ip()}:{PORT}/buzzer'
-    img = qrcode.make(url)
+    img = qrcode.make(get_buzzer_url())
     buf = io.BytesIO()
     img.save(buf, format='PNG')
     buf.seek(0)
