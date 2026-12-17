@@ -1,0 +1,32 @@
+[
+  {
+    "color": "brown",
+    "type": "cat",
+    "size": "nano",
+    "name": "Sophie"
+  },
+  {
+    "color": "gray",
+    "type": "cat",
+    "size": "nano",
+    "name": "Сречко"
+  },
+  {
+    "color": "white",
+    "type": "fox",
+    "size": "nano",
+    "name": "Мила"
+  },
+  {
+    "color": "yellow",
+    "type": "rubber-duck",
+    "size": "nano",
+    "name": "Blobby"
+  },
+  {
+    "color": "gray",
+    "type": "raccoon",
+    "size": "nano",
+    "name": "Cheddar"
+  }
+]

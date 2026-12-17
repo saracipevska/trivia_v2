@@ -1,0 +1,140 @@
+/* ══════════════════════════════════════════════════════════
+   CHRISTMAS THEME — shared by the host page and the buzzer page.
+   To remove it, delete the two christmas.* includes from the templates.
+══════════════════════════════════════════════════════════ */
+
+:root {
+    --xmas-red:   #d8333a;
+    --xmas-green: #2f9e57;
+    --xmas-gold:  #ffd36b;
+    --xmas-blue:  #4fb3ff;
+}
+
+/* Falling snow (canvas is created by christmas.js) */
+#snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1900;
+}
+
+/* Light garland along the top edge */
+.xmas-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 1950;
+    overflow: hidden;
+}
+.xmas-lights::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: -5%;
+    right: -5%;
+    height: 8px;
+    border-bottom: 2px solid #1d1d1d;
+    border-radius: 0 0 50% 50%;
+}
+.xmas-lights li {
+    position: relative;
+    top: 5px;
+    width: 9px;
+    height: 13px;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--xmas-red);
+    color: var(--xmas-red);
+    box-shadow: 0 2px 10px 2px currentColor;
+    animation: xmas-twinkle 1.6s ease-in-out infinite;
+}
+.xmas-lights li:nth-child(4n+2) { background: var(--xmas-green); color: var(--xmas-green); animation-delay: -0.4s; }
+.xmas-lights li:nth-child(4n+3) { background: var(--xmas-gold);  color: var(--xmas-gold);  animation-delay: -0.8s; }
+.xmas-lights li:nth-child(4n+4) { background: var(--xmas-blue);  color: var(--xmas-blue);  animation-delay: -1.2s; }
+
+@keyframes xmas-twinkle {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+
+/* Snow / music toggles */
+.xmas-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    z-index: 1960;
+    display: flex;
+    gap: 8px;
+}
+.xmas-toggle {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    color: var(--muted, #c0c0c0);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    opacity: 0.55;
+}
+.xmas-toggle:hover { opacity: 1; }
+
+/* Festive title decorations */
+.xmas-greeting {
+    text-align: center;
+    margin: -32px 0 36px;
+    font-size: 1.15rem;
+    letter-spacing: 3px;
+    color: var(--xmas-gold);
+    text-transform: uppercase;
+}
+.xmas-greeting span { display: inline-block; margin: 0 6px; font-size: 1.5rem; letter-spacing: 0; }
+.xmas-greeting span:nth-child(odd) { animation: xmas-bob 2.4s ease-in-out infinite; }
+.xmas-greeting span:nth-child(even) { animation: xmas-bob 2.4s ease-in-out infinite -1.2s; }
+
+@keyframes xmas-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+.game-title .xmas-emoji,
+.screen-title::before,
+.screen-title::after {
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+    letter-spacing: 0;
+}
+.screen-title::before { content: '\1F384\00a0\00a0'; }
+.screen-title::after  { content: '\00a0\00a0\1F384'; }
+
+/* Candy-cane stripe under the top bar and on top of cards */
+.top-bar {
+    border-bottom: 0 !important;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        var(--xmas-red) 0 10px,
+        #ffffff 10px 20px
+    );
+    background-size: 100% 5px;
+    background-repeat: no-repeat;
+    background-position: bottom;
+}
+.card, .modal-box {
+    border-top: 4px solid var(--xmas-red);
+    box-shadow: 0 0 0 1px rgba(47, 158, 87, 0.35);
+}
+.card-title { color: var(--xmas-gold); }
+
+@media (max-width: 600px) {
+    .xmas-greeting { margin: -20px 0 24px; font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xmas-lights li, .xmas-greeting span { animation: none; }
+}
